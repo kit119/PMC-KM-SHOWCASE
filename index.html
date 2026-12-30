@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PMC: KM Showcase Virtual Exhibition</title>
+<!-- 
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+-->
+<style>
+@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:400;font-display:swap;src:url('./assets/fonts/chakra-petch-400-thai.woff2') format('woff2');unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:400;font-display:swap;src:url('./assets/fonts/chakra-petch-400-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:600;font-display:swap;src:url('./assets/fonts/chakra-petch-600-thai.woff2') format('woff2');unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:600;font-display:swap;src:url('./assets/fonts/chakra-petch-600-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#061226;color:#fff;font-family:'Chakra Petch',sans-serif}
+canvas{display:block;touch-action:none}[hidden]{display:none!important}
+button,select{font:inherit;color:#fff;background:#0d2447e6;border:1px solid #96c0e6;border-radius:4px;padding:8px 12px}
+#top{position:fixed;left:10px;top:calc(8px + env(safe-area-inset-top));display:grid;gap:4px;justify-items:start;max-width:60%;text-shadow:0 1px 4px #000}h1{margin:0;font-size:19px}
+#map{position:fixed;right:10px;top:calc(8px + env(safe-area-inset-top));width:110px;height:110px;background:#0009}
+#bar{position:fixed;left:0;right:0;bottom:calc(8px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#cap{width:100%;text-align:center;text-shadow:0 1px 4px #000}
+#host{position:fixed;left:10px;bottom:calc(130px + env(safe-area-inset-bottom));width:min(30vw,200px);z-index:3;pointer-events:none}#host img{width:100%}
+#zoom{position:fixed;inset:0;z-index:2;background:#000e;overflow:hidden;touch-action:none}#big{width:100%;height:100%;object-fit:contain;transform-origin:0 0;-webkit-user-drag:none}
+#close{position:absolute;right:10px;top:10px}
+#bar{padding:0 6px}@media(max-width:600px){#bar{gap:4px;font-size:13px}#bar button{padding:6px 8px}}
+dialog{background:#0d2447;color:#fff;border:1px solid #96c0e6;border-radius:8px;width:min(94vw,560px);max-height:88dvh;overflow:auto}
+dialog input,dialog select{font:inherit;padding:6px;margin:2px;max-width:100%;color:#fff;background:#061226;border:1px solid #96c0e6}
+.row{display:flex;justify-content:space-between;gap:8px;margin:3px 0}.card{display:inline-block;width:110px;margin:4px;padding:10px;border:2px solid #ffcc33;text-align:center;vertical-align:top}
+#cert{display:none}@media print{@page{size:A4 landscape;margin:0}body>*{display:none!important}html,body{background:#fff;overflow:visible}
+body>#cert{display:block!important;margin:12mm;padding:22mm;height:180mm;border:4mm double #b8913d;text-align:center;color:#10233f}#cert h1{font-size:38px}}
+#audio{width:100%;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap}#ref{position:absolute;left:10px;top:10px}
+</style>
+<script type="importmap">{"imports":{"three":"./assets/three.module.min.js"}}</script>
+</head><body>
+<div id="top"><h1 id="title"></h1><small id="sub"></small><small id="prog"></small><select id="rooms" aria-label="เลือกห้อง"></select></div>
+<canvas id="map" width="200" height="200"></canvas>
+<div id="bar"><div id="cap">กำลังโหลด</div><button id="prev">ก่อนหน้า</button><button id="tour">เริ่มทัวร์</button><button id="next">ถัดไป</button><button id="view">ดูภาพเต็ม</button><button id="link" hidden></button><button id="room2" hidden>ห้องถัดไป</button><button id="gear" aria-label="ตั้งค่าเสียง" aria-expanded="false">♪</button><div id="audio" hidden><button id="mute">ปิดเสียงบรรยาย</button><button id="bgb">เปิดเพลง</button><input id="vol" type="range" min="0" max="1" step=".05" value=".4" aria-label="ความดังเพลง"></div></div>
+<dialog id="dlg"></dialog><div id="cert"></div>
+<div id="host" hidden><img id="ov" alt="ผู้นำเสนอ"></div>
+<div id="zoom" hidden><img id="big" alt=""><button id="close">ปิด</button><button id="ref">คัดลอกหัวข้อ</button></div>
+
+<script>
+
+// ===== แก้เนื้อหาที่ส่วนนี้ส่วนเดียว =====
+const PATH={image:'assets/',thumb:'assets/',media:'assets/'};
+const P=(id,more)=>({image:id+'.jpg',thumb:id+'.webp',overlay:id+'.png',sound:id+'.mp3',person:id+'*.jfif', // * = หลายคน: id.jfif, id_1.jfif ... id_9.jpeg
+ speech:'',...more});
+const rn = (a, b) => Math.floor(Math.random() * (Math.abs(b - a) + 1)) + Math.min(a, b);
+const VOTE='https://docs.google.com/forms/d/e/1FAIpQLSdqEfZpYjMb_BQy8N-xpWGiGNoEUCR1rG1tiDO6mWKD5fzYug/viewform?usp=sharing';
+const layout = ["square","circle","corridor","theater","maze","zigzag","cross","grid","wave","diamond"]
+const theme = ["classic","space","vintage","sakura","minimal","modern","aquarium","nature","desert","festival"]
+const music = ['song/EverythingIsGonnaBeOk.mp3','song/Nitro.mp3','song/JazzyTune.mp3','song/6.DigitalLiveRetro.mp3','song/06-Dhalius-06-tremble.mp3','song/WindOfFortune.mp3','song/dreams.mp3','song/EccoPlasma.mp3','song/AloneInTheUnlimitedMountains.mp3']
+const DATA=[
+ {title:'Registration',subtitle:'รหัสประจำตัว สังกัด ชื่อสกุล',
+  bgm: music[0],bgmCredit: music[0] + 'Dhalius Music (CC BY-SA 4.0)',
+  decor: {1:['./assets/decor/pmc-km-showcase.webp',1,[0,0,0]],},
+  layout:layout[0],theme:theme[0],participants:rn(10,25),properties:rn(25,50),
+  link:{label:'จุดลงทะเบียน',url:VOTE}, // ใส่ลิงก์แบบฟอร์มลงทะเบียน
+  posters:{
+   'welcome':P('main/welcome',{title:'ยินดีต้อนรับ',speech:''}),
+   'intro':  P('main/intro',  {title:'แนะนำงาน',speech:''}),
+   'exhibit':P('main/exhibit',  {title:'นิทรรศการ',speech:''}),
+   'pmc':    P('main/pmc',  {title:'ฝ่ายบริหารและก่อสร้างโรงไฟฟ้าพลังความร้อน (อหก.)',speech:''}),
+  }},
+ {title:'1. Internal Learning',subtitle:'การเรียนรู้ภายใน',
+  bgm: music[1],bgmCredit: music[1] + 'Dhalius Music (CC BY-SA 4.0)',
+  layout:layout[1],theme:theme[1],participants:rn(10,25),properties:rn(25,50),
+  decor: {1:['./assets/decor/km.webp',1.5,[0,0,0]],},
+  link:{label:'ร่วมโหวต',url:VOTE},
+  posters:{
+   '69_01' :P('internal/69_01' ,{title:'ระบบความปลอดภัยโรงไฟฟ้านิวเคลียร์ Safety System: Small Modular Reactor'}),
+   '69_02a':P('internal/69_02a',{title:'เข้าร่วมประชุมนานาชาติ Better Air Quality Conference 2026 ที่อาคารสหประชาชาติ'}),
+   '69_02b':P('internal/69_02b',{title:'การเรียกเก็บค่าปรับ กรณีวงเงินประกันไม่เพียงพอ'}),
+   '69_02c':P('internal/69_02c',{title:'ก้าวต่อไปของโรงไฟฟ้ายุคพลังงานสีเขียว Hydrogen: New Clean Energy of the Future'}),
+   '69_04a':P('internal/69_04a',{title:'การปลดปล่อยคาร์บอนเป็นศูนย์ Net Zero'}),
+   '69_04b':P('internal/69_04b',{title:'ฝ่าพิภพความร้อน Geothermal'}),
+   '69_05' :P('internal/69_05' ,{title:'โอกาส ความท้าทาย และต้นทุน Hydrogen Co-Firing'}),
+   '69_06' :P('internal/69_06' ,{title:'ทิศทางการพัฒนาพลังงานลมประเทศไทย และ กฟผ. พร้อมแค่ไหน'}),
+   '69_07' :P('internal/69_07' ,{title:'Carbon Capture Utilization and Storage (CCUS)'}),
+   '69_08a':P('internal/69_08a',{title:'โครงสร้างพื้นฐานสำหรับโครงการ SMR'}),
+   '69_08b':P('internal/69_08b',{title:'การประกันและควบคุมคุณภาพสำหรับโรงไฟฟ้าพลังงานหมุนเวียน'}),
+   '69_09' :P('internal/69_09' ,{title:'รู้ทัน-ป้องกัน-แก้ไข ถอดบทเรียนงานรื้อถอนพร้อมรับซื้อพัสดุโรงไฟฟ้า'}),
+   '69_10' :P('internal/69_10' ,{title:'การควบคุมวัสดุสำหรับโครงการพลังงานหมุนเวียนในประเทศ'}),
+   '69_11' :P('internal/69_11' ,{title:'แนะแนวการจัดทำบทความวิชาการ CIGRE 2027 เตรียมพร้อมสู่เวทีวิชาการนานาชาติ'}),
+  }},
+ {title:'2. External Learning',subtitle:'การเรียนรู้จากภายนอก',
+  bgm:music[2],bgmCredit:music[2] + 'Dhalius Music (CC BY-SA 4.0)',
+  layout:layout[2],theme:theme[2],participants:rn(10,25),properties:rn(25,50),
+  link:{label:'ร่วมโหวต',url:VOTE},
+  posters:{
+  'external_01' :P('external/ext_01' ,{title:'งานมหกรรมงานวิจัยแห่งชาติ 2559 Thailand Research Expo 2026'}),
+  'external_02' :P('external/ext_02' ,{title:'กิจกรรมศึกษาเรียนรู้ ณ ศูนย์การเรียนรู้ กฟผ. สำนักงานกลาง'}),
+  'external_03' :P('external/ext_03' ,{title:'งานประชุม 12th Better Air Quality (BAQ) 2026'}),
+  }},
+ {title:'3. KM Sharing',subtitle:'แบ่งปันความรู้',
+  bgm:music[3],bgmCredit:music[3] + 'Dhalius Music (CC BY-SA 4.0)',
+  layout:layout[3],theme:theme[3],participants:rn(10,25),properties:rn(25,50),
+  link:{label:'ร่วมโหวต',url:VOTE}, // ใส่ลิงก์แบบฟอร์มลงทะเบียน
+  posters:{
+  'temp_01' :P('temp/temp_01' ,{title:'สรุปการเข้าประชุม 12th Better Air Quality (BAQ) 2026'}),
+  'temp_02' :P('temp/temp_02' ,{title:'Green Event Guildlines: A Sustainable Approach'}),
+  'temp_03' :P('temp/temp_03' ,{title:'Plenary Sessions'}),
+  'temp_04' :P('temp/temp_04' ,{title:'Migration of Super Pollutants'}),
+  'temp_05' :P('temp/temp_05' ,{title:'Advancing Green Shipping in Asia'}),
+  'temp_06' :P('temp/temp_06' ,{title:'Rountable Discussion on Needs and Opportunities'}),
+  'temp_07' :P('temp/temp_07' ,{title:'Clean Air Across Borders'}),
+  'temp_08' :P('temp/temp_08' ,{title:'Acclerating Clean Air Action in Asian Cities'}),
+  'temp_09' :P('temp/temp_09' ,{title:'Women Driving Change in the Transport & Energy Sectors'}),
+  'temp_10' :P('temp/temp_10' ,{title:'Green Event Guildlines: A Sustainable Approach'}),
+  }
+ },
+ {title:'4. REnovation and Transition',subtitle:'พลังงานหมุนเวียนและการเปลี่ยนผ่าน',
+  bgm:music[4],bgmCredit:music[4] + 'Dhalius Music (CC BY-SA 4.0)',
+  layout:layout[4],theme:theme[4],participants:rn(10,25),properties:rn(25,50),
+  link:{label:'ร่วมโหวต',url:VOTE}, // ใส่ลิงก์แบบฟอร์มลงทะเบียน
+  posters:{
+  'temp_11' :P('temp/temp_11' ,{title:'Thailand Research Expo 2026: Intro'}),
+  'temp_12' :P('temp/temp_12' ,{title:'มหกรรมงานวิจัยแห่งชาติ 2569: วัตถุประสงค์'}),
+  'temp_13' :P('temp/temp_13' ,{title:'นวัตกรรมอิฐมอญกันรังสี'}),
+  'temp_14' :P('temp/temp_14' ,{title:'นโยบาย PDP 2024'}),
+  'temp_15' :P('temp/temp_15' ,{title:'เครื่องผลิตกราฟีนควอนตัมระดับต้นแบบอุตสาหกรรม'}),
+  'temp_16' :P('temp/temp_16' ,{title:'การนำขยะอาหารเหลือทิ้งมาเลี้ยงหนอนแมลง'}),
+  'temp_17' :P('temp/temp_17' ,{title:'การประยุกต์ใช้ BIM & Bar-Cut List ลดเศษเหล็กเสริม'}),
+  'temp_18' :P('temp/temp_18' ,{title:'เทคโนโลยีการแพทย์ Inspectra CXR & Custom Implants'}),
+  'temp_19' :P('temp/temp_19' ,{title:'GASTECH Bangkok 2026: Intro'}),
+  'temp_20' :P('temp/temp_20' ,{title:'GASTECH Bangkok 2026: Overview & Hilight'}),
+  'temp_21' :P('temp/temp_21' ,{title:'Thai BIM Association: Intro'}),
+  'temp_22' :P('temp/temp_22' ,{title:'Thai BIM Association: Executive Roundtable 2026'}),
+  'temp_23' :P('temp/temp_23' ,{title:'Thailand Space Expo TSX 2026: Intro'}),
+  'temp_24' :P('temp/temp_24' ,{title:'Thailand Space Expo TSX 2026: Summary'}),
+  }
+ },
+ {title:'5. Innovation',subtitle:'นวัตกรรม',
+  bgm:music[5], bgmCredit:music[5] + 'Dhalius Music (CC BY-SA 4.0)',
+  layout:layout[5],theme:theme[5],participants:rn(10,25),properties:rn(25,50),
+  link:{label:'ร่วมโหวต',url:VOTE}, // ใส่ลิงก์แบบฟอร์มลงทะเบียน
+  posters:{
+  'invention_edms' :P('work/invention_edms',{title:'ระบบวิเคราะห์และแสดงผลข้อมูลโครงการจาก Primavera P6 (XER)'}),
+  'invention_env'  :P('work/invention_env',{title:'ระบบติดตามผลกระทบด้านสิ่งแวดล้อมของโครงการก่อสร้างด้วยการสื่อสารระยะไกลแบบไร้สาย (LoRa)'}),
+  'invention_mng'  :P('work/invention_mng',{title:'แพลตฟอร์มอัจฉริยะเพื่อบริหารจัดสรรกำลังคนและประมาณการต้นทุนโครงการแบบรวมศูนย์	'}),
+  'inventure_edms' :P('work/inventure_edms',{title:'การใช้โปรกแกรม Primavera P6 ตรวจสอบการจัดทำ Project Schedule ของผู้รับจ้าง'}),
+  'inventure_mount':P('work/inventure_mount',{title:'ระบบควบคุมคุณภาพงานขันนอตสำหรับงานติดตั้ง Mounting & Solar PV Module'}),
+  'inventure_ppe'  :P('work/inventure_ppe',{title:'การพัฒนาระบบตรวจสอบกำลังคน (+การสวมใส่ PPE) ของคู่สัญญาในโครงการฯ'}),
+  'inventure_spark':P('work/inventure_spark',{title:'Site SPARK ระบบรวมศูนย์และประมวลผลข้อมูลหน้างานก่อสร้างอัตโนมัติ'}),
+  'inventure_waste':P('work/inventure_waste',{title:'PMC Waste Tracking'}),
+  'inventure_xite' :P('work/inventure_xite',{title:'Xite Flow เปลี่ยนการจัดการเอกสารจาก Paper-based เป็น Paperless'}),
+  'knpage_edms'    :P('work/knpage_edms',{title:'EDMS Viewer & Watcher'}),
+  'knpage_geothml' :P('work/knpage_geothml',{title:'Geothermal Energy Knowledge Page Contest'}),
+  'research_mic'   :P('work/research_mic',{title:'Research on Modern Interactive Construction'}),
+  }
+ },
+ {title:'6. AI Rise-Up',subtitle:'ปัญญาประดิษฐ์ทะยาน',
+  bgm:music[6], bgmCredit:music[6] + 'Dhalius Music (CC BY-SA 4.0)',
+  layout:layout[6],theme:theme[6],participants:rn(10,25),properties:rn(25,50),
+  link:{label:'ร่วมโหวต',url:VOTE}, // ใส่ลิงก์แบบฟอร์มลงทะเบียน
+  posters:{
+  'airiseup_checky':P('work/airiseup_checky',{title:'AI Checky ผู้ช่วยตรวจการแก้ไขเอกสารตามข้อคิดเห็น'}),
+  'airiseup_doc'   :P('work/airiseup_doc',{title:'Doc ไม่ดอง AI Agent'}),
+  'airiseup_manual':P('work/airiseup_manual',{title:'คู่มือตรวจสอบงานก่อสร้างโรงไฟฟ้าแบบมือโปร'}),
+  'airiseup_tor'   :P('work/airiseup_tor',{title:'ระบบ Multi-Agent และ RAG เพื่อการวิเคราะห์ระเบียบและจัดทำร่าง TOR'}),
+  }
+ },
+ {title:'Gift Shop',subtitle:'ร้านค้าแลกของที่ระลึก',
+  bgm:music[7], bgmCredit:music[7] + 'Dhalius Music (CC BY-SA 4.0)', 
+  layout:layout[7],theme:theme[7],participants:rn(10,25),properties:rn(25,50),
+  link:{label:'ร่วมโหวต',url:VOTE}, // ใส่ลิงก์แบบฟอร์มลงทะเบียน
+  posters:{
+  'gift':P('gift/gift',{title:'ของที่ระลึก'}),
+  'cert':P('gift/cert',{title:'ประกาศนียบัตร'})}
+ },
+];
+</script>
+
+<script type="module">
+import * as T from 'three';
+const $=i=>document.getElementById(i),{PI,sin,cos,max,min,abs,ceil,floor,hypot,tan}=Math,rnd=(a,b)=>a+Math.random()*(b-a);
+// ===== ธีม: พื้นหลัง, ผนัง, พื้น, สีเน้น, สีใบไม้, ของตกแต่ง =====
+const THEMES=Object.fromEntries(Object.entries({
+ classic:'e9e2d0 f4efe3 7a4f32 b8913d 5d8a45 plant,bench,pillar', modern:'061226 0c1d3b 08152b 4a90d9 5d8a45 pillar,lamp,gem,bench',
+ nature:'bfe3f0 dcebd0 5f7f45 8a5a32 3f7d3a plant,plant,bench', aquarium:'02374f 05506e 0b2f45 3fd6d0 2fa37c bubble,plant,bubble,gem',
+ vintage:'3a2a1e d8c39a 5b3b27 a8552f 6b7a3a pillar,plant,bench,lamp', space:'02020a 12102a 0a0a18 9b7bff 4fd1c5 gem,bubble,lamp',
+ sakura:'fde8ef fff5f7 b9896f e8799c f2a7c0 plant,bench,lamp', desert:'f6d9a8 e9c48a b9854f 1f7a8c 7a8b45 plant,pillar,gem',
+ minimal:'f5f5f5 ffffff d0d0d0 222222 7a9a7a bench,plant', festival:'23063a 3b0d5c 1a0630 ffcc33 ff5fa2 gem,bubble,lamp,pillar'
+}).map(([k,v])=>{const a=v.split(' ');return[k,{bg:'#'+a[0],wall:'#'+a[1],floor:'#'+a[2],accent:'#'+a[3],leaf:'#'+a[4],deco:a[5].split(',')}]}));
+// ===== ผัง: รับจำนวนภาพ คืน [x,z,มุมหัน,ความสูง] =====
+const list=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+const inward=(x,z,y=1.75)=>[x,z,Math.atan2(-x,-z),y];
+const poly=s=>n=>{const per=ceil(n/s),a=max(6,(per*2.9+1)/(2*tan(PI/s)));return list(n,i=>{const th=-PI/2+floor(i/per)*2*PI/s,u=(i%per-(per-1)/2)*2.9;return[a*sin(th)+u*cos(th),-a*cos(th)+u*sin(th),-th,1.75]})};
+//const rows=(n,w,step=0)=>list(n,i=>{const s=i%2?1:-1,r=floor(i/2);return[s*w,(ceil(n/2)-1)*1.5-r*3,-s*PI/2,1.75+r*step]});
+const rows=(n,w,step=0)=>{const h=ceil(n/2);return list(n,i=>{const s=i<h?-1:1,r=i<h?i:i-h;return[s*w,(h-1)*1.5-r*3,-s*PI/2,1.75+r*step]})};
+const LAYOUTS={
+ square:poly(4), hexagon:poly(6),
+ circle:n=>{const r=max(6,n*3.1/(2*PI));return list(n,i=>inward(r*sin(i*2*PI/n-PI/2),-r*cos(i*2*PI/n-PI/2)))},
+ corridor:n=>rows(n,4), step:n=>rows(n,4.5,.22),
+ theater:n=>{const c=max(1,ceil(Math.sqrt(n*1.6)));return list(n,i=>{const r=floor(i/c),m=min(c,n-r*c);return[(i%c-(m-1)/2)*4.5,-3-r*4.5,0,1.75+r*.45]})},
+ maze:n=>{const c=max(1,ceil(n/3));return list(n,i=>{const r=floor(i/c),m=min(c,n-r*c);return[(i%c-(m-1)/2)*4.8+(r%2?1.6:-1.6),-3.5-r*5.5,0,1.75]})},
+ zigzag:n=>list(n,i=>[(i%2?1:-1)*3.5,(n/2-i)*2.2,(i%2?-1:1)*PI/3,1.75]),
+ cross:n=>list(n,i=>{const a=i%4*PI/2,j=floor(i/4),s=j%2?-1:1,d=5.5+floor(j/2)*2.9;return[sin(a)*d+cos(a)*2.5*s,cos(a)*d-sin(a)*2.5*s,a-s*PI/2,1.75]}),
+ spiral:n=>{let a=0;return list(n,i=>{const r=4.5+i*.45,p=inward(r*sin(a),r*cos(a));a+=3.1/r;return p})},
+ wave:n=>list(n,i=>{const x=(i-(n-1)/2)*3.4,y=sin(i*.9)*3.2,dy=cos(i*.9)*3.2*.9;return[x,y,Math.atan2(dy,3.4),1.75]}),
+ grid:n=>list(n,i=>{const c=ceil(Math.sqrt(n)),r=floor(i/c),rowsCount=ceil(n/c)-1;return[(i%c-(c-1)/2)*3.8,(rowsCount/2-r-.5)*3.8,0,1.75]}),
+ diamond:n=>list(n,i=>{const a=i*2*PI/n+PI/4,r=max(6,n*3.1/(2*PI));return inward(r*cos(a),r*sin(a))})
+};
+const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(min(devicePixelRatio,1.5));document.body.prepend(R.domElement);
+const S=new T.Scene(),C=new T.PerspectiveCamera(65,1,.1,200);C.rotation.order='YXZ';
+// แสงมีผลกับโมเดลคนเท่านั้น
+S.add(new T.HemisphereLight('#ffffff','#8a8580',2.7));const sun=new T.DirectionalLight('#ffffff',.9);sun.position.set(2,5,3);S.add(sun);
+await Promise.race([document.fonts.load("600 40px 'Chakra Petch'",'กA'),new Promise(r=>setTimeout(r,2500))]);
+let npcMove=1;
+let presenters=[],room,data,theme,ids=[],spots=[],posters=[],crowd=[],spin=[],guide,kiosk,floorM,half=10,ri=0,cur=-1,tour=0,wait=0,goal=null,yaw=0,pitch=0;
+const DECOR_SCALE=1;let decors=[];
+const pos=new T.Vector3(),gGoal=new T.Vector3(),keys={};
+function mesh(geo,color,x=0,y=0,z=0,parent=room,o={}){const m=new T.Mesh(geo,new T.MeshBasicMaterial({color,...o}));m.position.set(x,y,z);parent.add(m);return m}
+const box=(w,h,d,...a)=>mesh(new T.BoxGeometry(w,h,d),...a);
+function label(text,w,h,bg){const c=document.createElement('canvas');c.width=w*256;c.height=h*256;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=`600 ${min(c.height*.5,64)}px 'Chakra Petch'`;g.fillText(text,c.width/2,c.height/2,c.width-20);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
+const sign=(text,w,h,x,y,z,ry)=>{const m=mesh(new T.PlaneGeometry(w,h),'#fff',x,y,z,room,{map:label(text,w,h,'#10233f')});m.rotation.y=ry;return m};
+// ลองโหลดตามลำดับจนกว่าจะเจอไฟล์
+function load(img,urls,ok,fail){let i=0;img.onload=ok;img.onerror=()=>urls[++i]?img.src=urls[i]:fail?.();img.src=urls[0]}
+const thumbs=p=>[PATH.thumb+p.thumb,PATH.thumb+(p.image||p.images),PATH.image+(p.image||p.images)];
+
+// ===== โมเดลคน =====
+const SIZE=.75; // ขนาดคนทั้งหมดในฉาก
+const pick=a=>a[floor(Math.random()*a.length)],chance=q=>Math.random()<q;
+const part=(geo,color,x,y,z,parent,o={})=>{const m=new T.Mesh(geo,new T.MeshLambertMaterial({color,...o}));m.position.set(x,y,z);parent.add(m);return m};
+const ball=(r,color,x,y,z,parent)=>part(new T.SphereGeometry(r,14,10),color,x,y,z,parent);
+const tube=(r1,r2,h,color,x,y,z,parent)=>part(new T.CylinderGeometry(r1,r2,h,10),color,x,y,z,parent);
+// แขนขาหมุนจากข้อต่อ (สะโพก/ไหล่)
+const joint=(x,y,parent)=>{const g=new T.Group();g.position.set(x,y,0);parent.add(g);return g};
+function legs(p,w,pants,skin,skirt){p.legs=[-1,1].map(k=>{const g=joint(k*.095*w,.88,p),t=skirt?.8:w;
+ tube(.082*t,.055*t,.82,skirt?skin:pants,0,-.41,0,g);part(new T.BoxGeometry(.11,.07,.22),'#17171c',0,-.845,.045,g);return g})}
+
+// o กำหนดเองได้ เช่น {sex:'f',width:1.3,height:1,hair:'long',glasses:true,mustache:false}
+function person(c,o={}){
+ const p=new T.Group();room.add(p);
+ const f=(o.sex??pick(['m','f']))==='f';
+ const L={width:rnd(.8,1.35),height:rnd(.92,1.06)*(f?.95:1),
+  hair:pick(f?['long','long','bob','pony','bun','short']:['short','short','short','crop','bald','long']),
+  mustache:!f&&chance(.3),beard:!f&&chance(.12),glasses:chance(.25),skirt:f&&chance(.5),
+  skin:pick(['#f2c9a5','#e8b995','#d29c72','#a8754f']),hairColor:pick(['#17161a','#17161a','#3b2418','#6b4226','#8d8d92']),
+  pants:pick(['#26344f','#2b2b30','#5a5148','#3f556e']),...o};
+ const w=L.width,h=L.hairColor,sk=L.skin;
+ legs(p,w,L.pants,sk,L.skirt);
+ // ลำตัว: [รัศมี,ความสูง] ชาย = ไหล่กว้าง / หญิง = เอวคอด ; อ้วน = พุงใหญ่
+ const belly=max(0,w-1)*.2;
+ const prof=f?[[0,.82],[.17*w,.86],[.125*w+belly,1.05],[.165*w,1.25],[.16,1.38],[0,1.45]]
+  :[[0,.82],[.15*w,.86],[.15*w+belly,1.05],[.19*w,1.28],[.2,1.39],[0,1.46]];
+ part(new T.LatheGeometry(prof.map(v=>new T.Vector2(...v)),18),c,0,0,0,p).scale.z=.68;
+ if(L.skirt)tube(.14*w,.23*w,.38,L.pants,0,.75,0,p).scale.z=.75;
+ else tube(.152*w,.14*w,.12,L.pants,0,.88,0,p).scale.z=.7;
+ const sx=max((f?.17:.215)*(w*.5+.5),.15*w+belly*.5);
+ p.arms=[-1,1].map(k=>{const g=joint(k*sx,1.36,p);g.rotation.z=k*(.09+max(0,w-1)*.35);
+  ball(.062*w,c,0,0,0,g);tube(.058*w,.045*w,.3,c,0,-.15,0,g);tube(.036*w,.028*w,.27,sk,0,-.43,0,g);ball(.042,sk,0,-.59,0,g);return g});
+ tube(.052,.058,.1,sk,0,1.47,0,p);
+ const head=joint(0,1.62,p);
+ ball(.13,sk,0,0,0,head).scale.set(.94+w*.06,1.12,1);
+ [-1,1].forEach(k=>{ball(.028,sk,k*.132,0,0,head);ball(.015,'#17161a',k*.045,.012,.123,head);
+  part(new T.BoxGeometry(.045,.01,.01),h,k*.047,.045,.125,head);
+  if(L.glasses)part(new T.TorusGeometry(.031,.005,6,16),'#222',k*.047,.012,.138,head)});
+ ball(.019,sk,0,-.022,.13,head);
+ part(new T.BoxGeometry(.05,.01,.008),f?'#c4525c':'#8a4a42',0,-.066,.124,head);
+ if(L.mustache)part(new T.BoxGeometry(.078,.022,.018),h,0,-.047,.127,head);
+ if(L.beard)part(new T.SphereGeometry(.075,12,8,0,PI*2,PI/2,PI/2),h,0,-.078,.065,head);
+ const side=(len,y)=>part(new T.CylinderGeometry(.14,.15,len,14,1,true,PI/2,PI),h,0,y,0,head,{side:T.DoubleSide});
+ if(L.hair==='bald'){if(chance(.6))side(.06,-.005).scale.set(.98,1,.95)}
+ else{part(new T.SphereGeometry(L.hair==='crop'?.134:.144,18,10,0,PI*2,0,1.45),h,0,.012,-.004,head).rotation.x=-.4;
+  if(L.hair==='long')side(.3,-.11);
+  if(L.hair==='bob')side(.15,-.035);
+  if(L.hair==='pony')part(new T.CapsuleGeometry(.042,.2,4,8),h,0,-.07,-.165,head).rotation.x=.3;
+  if(L.hair==='bun')ball(.065,h,0,.12,-.09,head)}
+ p.scale.setScalar(SIZE*L.height*0.75);return p}
+
+// ===== ผู้นำเสนอจากรูปถ่าย =====
+// ลบพื้นหลังเรียบ (ไล่จากขอบบน ซ้าย ขวา) แล้วตัดขอบว่างทิ้ง
+function cutout(im){
+ const k=min(1,640/im.height),W=Math.round(im.width*k),H=Math.round(im.height*k);
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,W,H);
+ const img=g.getImageData(0,0,W,H),d=img.data,N=W*H,seen=new Uint8Array(N),q=[];
+ const dist=(i,c)=>hypot(d[i*4]-c[0],d[i*4+1]-c[1],d[i*4+2]-c[2]),rgb=i=>[d[i*4],d[i*4+1],d[i*4+2]];
+ const refs=[rgb(W*3+3),rgb(W*4-4)],bg=i=>d[i*4+3]<20||refs.some(c=>dist(i,c)<48);
+ const add=i=>{if(!seen[i]&&bg(i)){seen[i]=1;q.push(i)}};
+ for(let x=0;x<W;x++)add(x);for(let y=0;y<H;y++){add(y*W);add(y*W+W-1)}
+ while(q.length){const i=q.pop(),x=i%W,c=rgb(i);
+  for(const j of [x>0?i-1:-1,x<W-1?i+1:-1,i-W,i+W])if(j>=0&&j<N&&!seen[j]&&dist(j,c)<16)add(j)}
+ let n=0;for(let i=0;i<N;i++)n+=seen[i];
+ // ถ้าพื้นหลังไม่เรียบ จะใช้รูปเต็มแทน
+ const ok=n>N*.08&&n<N*.8;let x0=W,x1=0,y0=H;
+ for(let i=0;i<N;i++){if(ok&&seen[i]){d[i*4+3]=0;continue}const x=i%W,y=floor(i/W);x0=min(x0,x);x1=max(x1,x);y0=min(y0,y)}
+ g.putImageData(img,0,0);
+ const out=document.createElement('canvas');out.width=x1-x0+1;out.height=H-y0;out.getContext('2d').drawImage(cv,-x0,-y0);
+ const color=(fx,fy)=>{const px=out.getContext('2d').getImageData(floor(out.width*fx),floor(out.height*fy),1,1).data;return '#'+new T.Color().setRGB(px[0]/255,px[1]/255,px[2]/255,T.SRGBColorSpace).getHexString()};
+ return{out,suit:color(.18,.95),skin:color(.5,.26)}}
+
+// ตัวจากรูป (หัวถึงเอว) + ขาและมือ 3 มิติ
+function presenter(im,o={}){
+ const {out,suit,skin}=cutout(im),p=new T.Group();room.add(p);
+ let H=.7,W=H*out.width/out.height;if(W>.72){H*=.72/W;W=.72}
+ const pants=o.pants??suit;
+ legs(p,1,pants,skin,o.skirt);
+ tube(W*.3,W*.27,.2,pants,0,.96,-.08,p).scale.z=.45;
+ [-1,1].forEach(k=>{const x=k*(W/2-.055);tube(.052,.04,.26,suit,x,.94,-.07,p);ball(.042,skin,x,.78,-.07,p)});
+ const geo=new T.PlaneGeometry(W,H,16,1),a=geo.attributes.position;
+ for(let i=0;i<a.count;i++)a.setZ(i,-.09*(2*a.getX(i)/W)**2); // โค้งเล็กน้อยให้มีมิติ
+ const t=new T.CanvasTexture(out);t.colorSpace=T.SRGBColorSpace;
+ const m=new T.Mesh(geo,new T.MeshBasicMaterial({map:t,alphaTest:.5}));m.position.set(0,1.02+H/2,0);p.add(m);p.face=m;
+ p.scale.setScalar(SIZE*(o.height??1));return p}
+
+// person: 'x*.jpeg' หรือ ['a.jpeg','b.jpeg'] หรือ 'a.jpeg'
+function addPresenters(post,n){
+ const g=room,src=post.person;if(!src)return;let count=0;
+ const add=(url,next)=>{const im=new Image();im.onload=()=>{if(g===room){try{
+    const p=presenter(im,post.look);p.n=n;p.k=count++;presenters.push(p);p.face.userData.i=n}catch(e){console.warn(url,e)}next?.(true)}};
+  im.onerror=()=>g===room&&next?.(false);im.src=PATH.media+url};
+ if(Array.isArray(src))src.forEach(u=>add(u));
+ else if(!src.includes('*'))add(src);
+ else{const seq=i=>add(src.replace('*',i?'_'+i:''),ok=>{if(i<=11&&(ok||!i))seq(i+1)});seq(0)}}
+
+// ยืนฝั่งขวาของโปสเตอร์ (ไกด์อยู่ฝั่งซ้าย) และหันหน้าเข้าหาผู้ชม
+function stand(p){const [x,z,ry]=spots[p.n],tall=C.aspect<1,s=tall?.75-p.k*.25:1.55+p.k*.25,f=tall?.9+p.k*.12:.45+p.k*.18;
+ p.position.set(x+cos(ry)*s+sin(ry)*f,0,z-sin(ry)*s+cos(ry)*f);p.rotation.y=Math.atan2(pos.x-p.position.x,pos.z-p.position.z)}
+function prop(kind,x,z){const g=new T.Group();g.position.set(x,0,z);room.add(g);const a=theme.accent;
+if(kind==='plant'){mesh(new T.CylinderGeometry(.22,.16,.4,10),a,0,.2,0,g);mesh(new T.IcosahedronGeometry(.4,0),theme.leaf,0,.75,0,g)}
+else if(kind==='bench'){box(1.4,.1,.45,a,0,.45,0,g);box(1.2,.4,.1,theme.floor,0,.2,0,g)}
+else if(kind==='pillar'){mesh(new T.CylinderGeometry(.08,.14,2.4,10),a,0,1.2,0,g);mesh(new T.SphereGeometry(.16),theme.leaf,0,2.55,0,g)}
+else if(kind==='lamp'){mesh(new T.TorusGeometry(.45,.03,8,24),a,0,3.6,0,g).rotation.x=PI/2}
+else{const bubble=kind==='bubble';mesh(bubble?new T.SphereGeometry(.18):new T.OctahedronGeometry(.18),a,0,rnd(2.9,3.6),0,g,bubble?{transparent:true,opacity:.45}:{});spin.push(g)}}
+
+const cyl=(r1,r2,h,c,x,y,z,p,s=12)=>mesh(new T.CylinderGeometry(r1,r2,h,s),c,x,y,z,p);
+function addDecors(){const g=room,list=Object.values(data.decor||{}),baseH=SIZE*1.35*DECOR_SCALE,gap=.35,ws=list.map(a=>Array.isArray(a?.[1])?a[1][0]:baseH*(typeof a?.[1]==='number'?a[1]:1)),off=list.map((_,i)=>ws.slice(0,i).reduce((s,v)=>s+v+gap,0)-(ws.reduce((s,v)=>s+v+gap,0)-gap)/2);list.forEach((cfg,i)=>{const[file,sz,wh]=Array.isArray(cfg)?cfg:[cfg],root=new T.Group(),y0=Array.isArray(wh)&&wh.length===3?wh[1]:0,[x,z]=Array.isArray(wh)?wh.length===3?[wh[0],wh[2]]:wh:[off[i],0];root.position.set(x,0,z);g.add(root);const sh=mesh(new T.CircleGeometry(.45,20),'#000',0,.01,0,root,{transparent:true,opacity:.22,depthWrite:false});sh.rotation.x=-PI/2;const geo=new T.PlaneGeometry(1,1,8,1),ga=geo.attributes.position;for(let k=0;k<ga.count;k++)ga.setZ(k,-.06*(2*ga.getX(k))**2);const m=new T.Mesh(geo,new T.MeshBasicMaterial({alphaTest:.5,side:T.DoubleSide}));m.visible=false;root.add(m);const raw=String(file||'').trim(),clean=raw.replace(/\.(webp|png|jpe?g)$/i,''),ext=raw.match(/\.(webp|png|jpe?g)$/i)?.[1]?.toLowerCase(),urls=[...(ext?[raw]:[]),...['webp','png','jpg'].filter(e=>e!==ext).map(e=>`assets/decor/${clean}.${e}`),...['webp','png','jpg'].map(e=>`./assets/decor/${data.id||ri}_${i+1}.${e}`)];let k=0;const applySz=(w,h)=>{const s=Array.isArray(sz)?sz:[w*(typeof sz==='number'?sz:1),h*(typeof sz==='number'?sz:1)];m.scale.set(s[0],s[1],1);m.position.y=y0+s[1]/2;sh.scale.setScalar(max(.4,s[0]*.65));root.userData.r=max(s[0],s[1])*.6;m.visible=true},next=()=>new T.TextureLoader().load(urls[k],t=>{if(g!==room)return t.dispose();t.colorSpace=T.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();m.material.map=t;m.material.needsUpdate=true;const ar=(t.image?.width||1)/(t.image?.height||1);applySz(baseH*ar,baseH)},undefined,()=>{if(g!==room)return;if(++k<urls.length)return next();applySz(baseH*.8,baseH)});next();decors.push(root)})}
+
+function build(i){
+ ri=(i+DATA.length)%DATA.length;stop();
+ room?.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()});S.remove(room);
+ room=new T.Group();S.add(room);presenters=[];decors=[];data=DATA[ri];theme=THEMES[data.theme]||THEMES.classic;S.background=new T.Color(theme.bg);
+ ids=Object.keys(data.posters||{});spots=(LAYOUTS[data.layout]||LAYOUTS.square)(ids.length);
+ half=max(8,...spots.map(s=>max(abs(s[0]),abs(s[1]))))+3.5;cur=-1;goal=null;spin=[];
+ floorM=box(half*2,.1,half*2,theme.floor,0,-.05,0);
+ [0,1,2,3].forEach(k=>{const a=k*PI/2,w=box(half*2,4.4,.1,theme.wall,sin(a)*half,2.2,cos(a)*half);w.rotation.y=a;box(half*2,.08,.14,theme.accent,sin(a)*half,3.9,cos(a)*half).rotation.y=a});
+ posters=ids.map((id,n)=>{const p=data.posters[id],[x,z,ry,y]=spots[n],nx=sin(ry),nz=cos(ry),g=room;
+  box(2.52,1.51,.06,theme.accent,x,y,z).rotation.y=ry;box(.12,y-.7,.05,theme.accent,x,(y-.7)/2,z);
+  const m=mesh(new T.PlaneGeometry(2.4,1.386),'#fff',x+nx*.04,y,z+nz*.04,room,{map:label(p.title||id,2.4,1.4,'#1b3358')});m.rotation.y=ry;m.userData.i=n;
+  if(!p.title)sign(id,2.4,.3,x+nx*.04,y-.93,z+nz*.04,ry);
+  const im=new Image();load(im,thumbs(p),()=>{if(g!==room)return;const t=new T.Texture(im);t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;m.material.map.dispose();m.material.map=t});
+  addPresenters(p,n);
+  return m});
+ addDecors();
+ for(let n=0,t=0;n<(data.properties??0)&&t<600;t++){const x=rnd(-half+.7,half-.7),z=rnd(-half+.7,half-.7);
+  if(spots.every(([a,b,r])=>hypot(x-a-sin(r)*1.8,z-b-cos(r)*1.8)>2.6&&hypot(x-a,z-b)>1.8)&&hypot(x,z)>1.5&&decors.every(d=>hypot(x-d.position.x,z-d.position.z)>(d.userData.r||1.2)+1.4)){prop(theme.deco[n%theme.deco.length],x,z);n++}}
+ guide=person(theme.accent);guide.position.set(1.3,0,1);gGoal.copy(guide.position);
+ const pc=data.participants??data.participants??0;
+ crowd=list(Math.round(rnd(ceil(pc/2),pc)),n=>{const p=person(['#4a90d9','#5d8a45','#d9734a','#8b6fc0','#c94f6d'][n%5]);p.position.set(rnd(-4,4),0,rnd(-4,4));p.to=p.position.clone();p.rest=rnd(0,4);return p});
+ pos.set(0,1.65,2.5);yaw=pitch=0;
+ kiosk=sign(data.title==='Registration'?'จุดลงทะเบียน':'จุดเซฟ',1.4,.5,-2,1.2,0,0);
+ sign(data.title,4,.8,0,3.3,-2,0);
+ $('title').textContent=data.title;$('sub').textContent=data.subtitle||'';$('rooms').value=ri;ui();
+}
+const snd=new Audio(),ov=$('ov'),host=$('host');
+const real=t=>t&&t!=='...'?t:'';
+function say(t){if(!t||snd.muted||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang='th-TH';speechSynthesis.speak(u)}
+function hush(){snd.onended=snd.onerror=null;snd.pause();host.hidden=true;window.speechSynthesis?.cancel()}
+function present(id){hush();const p=data.posters[id];
+ if(p.overlay){const u=PATH.media+p.overlay;load(ov,[u,u.replace(/\.png$/,'.gif')],()=>{if(ids[cur]===id)host.hidden=false})}
+ const later=ms=>{clearTimeout(wait);if(tour)wait=setTimeout(advance,ms)};
+ // ไม่มีไฟล์เสียง ให้อ่านข้อความ speech แทน
+ snd.onerror=()=>{say(real(p.speech)||p.title||id);later(8000)};snd.onended=()=>later(1500);snd.loop=!tour;
+ if(p.sound){snd.src=PATH.media+p.sound;snd.play().catch(()=>{})}else snd.onerror()}
+function advance(){if(!tour)return;if(!$('zoom').hidden){wait=setTimeout(advance,2000);return}
+ if(cur>=ids.length-1){stop();say('จบการนำชมห้องนี้ ขอเชิญห้องถัดไป')}else go(cur+1)}
+function stop(){tour=0;clearTimeout(wait);hush();ui()}
+function ui(){if(!data)return;const id=ids[cur],p=data.posters[id];$('cap').textContent=p?`${cur+1}/${ids.length}  ${p.title||id}`:'ยินดีต้อนรับ';$('view').hidden=!p;$('tour').textContent=tour?'หยุดทัวร์':'เริ่มทัวร์';
+ const url=p?.video;$('link').hidden=!url;$('link').textContent=p?.video?'ชมวิดีโอย้อนหลัง':'';$('link').onclick=()=>window.open(url,'_blank','noopener')}
+function view(n){const [x,z,ry,y]=spots[n],t=2*tan(T.MathUtils.degToRad(C.fov/2)),k=C.aspect<1?0:presenters.filter(p=>p.n===n).length,w=2.65+(k?.3+k:0),d=min(4.5,max(w/(t*C.aspect),2.4/t));return{p:new T.Vector3(x+sin(ry)*d,y-.1,z+cos(ry)*d),yaw:ry}}
+function go(n){if(!ids.length)return;cur=(n+ids.length)%ids.length;goal=view(cur);const [x,z,ry]=spots[cur],s=C.aspect<1?.6:1.45;
+ gGoal.set(x+sin(ry)*.7-cos(ry)*s,0,z+cos(ry)*.7+sin(ry)*s);ui();present(ids[cur])}
+
+DATA.forEach((r,i)=>$('rooms').add(new Option(`${r.title}`,i)));
+$('rooms').onchange=e=>build(+e.target.value);$('room2').onclick=()=>build(ri+1);
+$('next').onclick=()=>{stop();go(cur+1)};$('prev').onclick=()=>{stop();go(cur<0?ids.length-1:cur-1)};
+$('tour').onclick=()=>{if(tour)return stop();tour=1;go(cur>=ids.length-1?0:cur+1)};
+$('mute').onclick=()=>{snd.muted=!snd.muted;window.speechSynthesis?.cancel();$('mute').textContent=snd.muted?'เปิดเสียงบรรยาย':'ปิดเสียงบรรยาย'};
+const el=R.domElement,ray=new T.Raycaster();let down;
+el.onpointerdown=e=>{down={x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY};el.setPointerCapture(e.pointerId)};
+el.onpointermove=e=>{if(!down)return;if(hypot(e.clientX-down.x,e.clientY-down.y)>8){if(tour)stop();goal=null;yaw+=(e.clientX-down.px)*.004;pitch=T.MathUtils.clamp(pitch+(e.clientY-down.py)*.003,-.6,.6)}down.px=e.clientX;down.py=e.clientY};
+el.onpointercancel=()=>down=null;
+el.addEventListener('wheel',e=>{e.preventDefault();if(tour||!host.hidden||!snd.paused)stop();goal=null;const d=T.MathUtils.clamp(-e.deltaY*.005,-1,1);pos.x-=sin(yaw)*d;pos.z-=cos(yaw)*d},{passive:false});
+el.onpointerup=e=>{if(!down)return;const tap=hypot(e.clientX-down.x,e.clientY-down.y)<=8;down=null;if(!tap)return;
+ ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),C);
+ if(ray.intersectObject(guide,true).length)return void askHint();
+  const o=ray.intersectObjects([...posters,...presenters.map(p=>p.face),floorM,...items,...(kiosk?[kiosk]:[])])[0];if(!o)return;
+ if(o.object===kiosk)return void panel();
+  if(o.object.userData.item!==undefined)return void take(o.object);
+ const n=o.object.userData.i;if(n===undefined){stop();goal={p:new T.Vector3(o.point.x,1.65,o.point.z),yaw}}else if(n===cur&&!goal)open();else{stop();go(n)}};
+let z=1,ox=0,oy=0;const pts=new Map(),big=$('big'),Z=$('zoom');
+const apply=()=>{ox=min(0,max(innerWidth*(1-z),ox));oy=min(0,max(innerHeight*(1-z),oy));big.style.transform=`translate(${ox}px,${oy}px) scale(${z})`};
+const scale=(k,x,y)=>{const n=min(6,max(1,z*k));ox=x-(x-ox)*n/z;oy=y-(y-oy)*n/z;z=n;apply()};
+function open(){const p=data.posters[ids[cur]];load(big,[PATH.image+(p.image||p.images),PATH.thumb+p.thumb]);z=1;ox=oy=0;apply();pts.clear();Z.hidden=false}
+$('view').onclick=open;$('close').onclick=()=>Z.hidden=true;
+Z.onwheel=e=>{e.preventDefault();scale(e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY)};
+Z.onpointerdown=e=>{if(e.target===big){pts.set(e.pointerId,[e.clientX,e.clientY]);Z.setPointerCapture(e.pointerId)}};
+Z.onpointermove=e=>{const a=pts.get(e.pointerId);if(!a)return;const b=[...pts].find(q=>q[0]!==e.pointerId)?.[1];
+ if(b){const d=hypot(a[0]-b[0],a[1]-b[1]);if(d)scale(hypot(e.clientX-b[0],e.clientY-b[1])/d,(e.clientX+b[0])/2,(e.clientY+b[1])/2)}else{ox+=e.clientX-a[0];oy+=e.clientY-a[1];apply()}pts.set(e.pointerId,[e.clientX,e.clientY])};
+Z.onpointerup=Z.onpointercancel=e=>pts.delete(e.pointerId);
+addEventListener('keydown',e=>{if(e.key==='Escape')Z.hidden=true;if(!D.open&&/^[0-9]$/.test(e.key))npcMove=+e.key;keys[e.code]=1});addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
+const resize=()=>{R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();apply();if(cur>=0&&!goal)goal=view(cur)};addEventListener('resize',resize);resize();
+const g=$('map').getContext('2d'),m=v=>100+v*94/half;
+$('map').onclick=e=>{const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*200,y=(e.clientY-r.top)/r.height*200,d=s=>hypot(m(s[0])-x,m(s[1])-y);if(spots.length){stop();go(spots.indexOf([...spots].sort((a,b)=>d(a)-d(b))[0]))}};
+function walk(p,to,v,dt,now){const dx=to.x-p.position.x,dz=to.z-p.position.z,d=hypot(dx,dz),on=d>.05;if(on){const k=min(1,v*dt/d);p.position.x+=dx*k;p.position.z+=dz*k;p.rotation.y=Math.atan2(dx,dz)}p.legs.forEach((l,i)=>l.rotation.x=on?sin(now/110+i*PI)*.45:0);p.arms?.forEach((a,i)=>a.rotation.x=on?-sin(now/110+i*PI)*.35:0);return on}
+// ===== KM Showcase Quest =====
+const READ_SEC=8, LEVELS=[['KM Fellow',.9],['Gold',.75],['Silver',.5],['Bronze',.3]];
+const ICON={office:['👑','🥚','🕊️','✨','🏅'],fun:['🦄','🐉','🔮','🧙','🍄']}, WHERE=['ลองมองเหนือผู้นำเสนอ','มองตามมุมห้อง','มองสูงขึ้นหน่อย','มองระดับสายตา','มองใกล้พื้น'];
+const blank=()=>({name:'',code:'',unit:'',stars:{},items:{},votes:{},fun:false});
+let Q=blank(),items=[],reading=0;
+try{Object.assign(Q,JSON.parse(localStorage.getItem('kmq')))}catch{}
+const save=()=>{try{localStorage.setItem('kmq',JSON.stringify(Q))}catch{}};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const keyOf=(r,id)=>r+'/'+id, posterIds=r=>Object.keys(DATA[r].posters);
+const got=r=>posterIds(r).filter(id=>Q.stars[keyOf(r,id)]).length;
+const found=r=>[0,1,2,3,4].filter(k=>Q.items[r+':'+k]).length;
+const total=()=>DATA.reduce((a,_,r)=>a+got(r),0), all=DATA.reduce((a,_,r)=>a+posterIds(r).length,0);
+// ครบ 1 ห้อง = Bronze เป็นอย่างน้อย
+const level=()=>LEVELS.find(l=>total()>=ceil(all*l[1]))?.[0]||(DATA.some((_,r)=>got(r)===posterIds(r).length)?'Bronze':'');
+function toast(t){$('cap').textContent=t;say(t)}
+function progress(){$('prog').textContent=`| ห้องนี้ ★${got(ri)}/${ids.length} | ไอเทม ${found(ri)}/5 | ${level()}`; // | รวม ★${total()}/${all}||'เก็บ 30% หรือครบ 1 ห้อง รับ Bronze'
+ [...$('rooms').options].forEach((o,r)=>o.text=`${DATA[r].title} ★${got(r)}/${posterIds(r).length}`)}
+function star(r,id){const k=keyOf(r,id);if(Q.stars[k])return;Q.stars[k]=1;save();progress();$('cap').textContent='ได้รับดาว ★ '+(DATA[r].posters[id].title||id)}
+async function copy(t){try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;($('dlg').open?$('dlg'):document.body).append(a);a.select();document.execCommand('copy');a.remove()}toast('คัดลอกแล้ว')}
+
+const present0=present;present=id=>{present0(id);const r=ri,end=snd.onended;snd.loop=false;snd.onended=()=>{star(r,id);end?.()}};
+const open0=open;open=()=>{open0();clearInterval(reading);const r=ri,id=ids[cur];let left=READ_SEC;
+ const done=()=>Q.stars[keyOf(r,id)];$('close').textContent=done()?'ปิด':`ปิด (อ่านอีก ${left} วิ)`;
+ reading=setInterval(()=>{if($('zoom').hidden||ids[cur]!==id||ri!==r)return clearInterval(reading);if(done()||document.hidden)return;
+  if(--left<=0){star(r,id);$('close').textContent='ได้ดาวแล้ว ★ ปิด';clearInterval(reading)}else $('close').textContent=`ปิด (อ่านอีก ${left} วิ)`},1000)};
+$('view').onclick=open;
+$('ref').onclick=()=>{const id=ids[cur];$('ref').textContent='คัดลอกแล้ว';setTimeout(()=>$('ref').textContent='คัดลอกหัวข้อ',1500);copy(`KM Showcase | ${data.title} | ${data.posters[id].title||id} (รหัส ${id})`)};
+const ui0=ui;ui=()=>{ui0();$('room2').hidden=cur<0||cur<ids.length-1;if(data&&cur<0)$('cap').textContent='ยินดีต้อนรับ แตะไกด์เพื่อขอคำใบ้ แตะป้ายเพื่อโหวต';if(data)progress()};
+
+// ----- ไอเทมซ่อน -----
+function sprite(ch){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.textAlign='center';g.textBaseline='middle';g.font='96px sans-serif';
+ if(ch==='🥚'){g.fillStyle='#f2bd27';g.beginPath();g.ellipse(64,66,36,48,0,0,7);g.fill()}else g.fillText(ch,64,70);
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const m=new T.Sprite(new T.SpriteMaterial({map:t}));m.scale.setScalar(.42);room.add(m);return m}
+function hide(){items=[];for(let k=0,t=0;k<5&&t<900;t++){const e=half-.7;let x=rnd(-e,e),z=rnd(-e,e);if(k===1){x=(chance(.5)?1:-1)*e;z=(chance(.5)?1:-1)*e}
+  if(hypot(x,z)<2||spots.some(([a,b])=>hypot(x-a,z-b)<2)||items.some(o=>hypot(x-o.position.x,z-o.position.z)<1.5)&&t<600||decors.some(d=>hypot(x-d.position.x,z-d.position.z)<(d.userData.r||1.2)+1.2))continue;
+  if(!Q.items[ri+':'+k]){const m=sprite(ICON[Q.fun?'fun':'office'][k]);m.userData={item:k,y:[1.5,.9,2.7,1.6,.45][k]};m.position.set(x,m.userData.y,z);items.push(m)}k++}}
+function take(m){const k=m.userData.item;Q.items[ri+':'+k]=1;save();room.remove(m);m.material.map.dispose();m.material.dispose();items=items.filter(o=>o!==m);progress();toast(`พบไอเทมแล้ว ${found(ri)}/5`)}
+function askHint(){stop();if(!items.length)return toast('เก็บไอเทมห้องนี้ครบแล้ว');
+ const d=o=>hypot(o.position.x-pos.x,o.position.z-pos.z),o=[...items].sort((a,b)=>d(a)-d(b))[0],dx=o.position.x-pos.x,dz=o.position.z-pos.z;
+ const a=Math.atan2(dx*cos(yaw)-dz*sin(yaw),-dx*sin(yaw)-dz*cos(yaw)),dir=abs(a)<PI/4?'ข้างหน้า':abs(a)>3*PI/4?'ข้างหลัง':a>0?'ทางขวา':'ทางซ้าย';
+ gGoal.set(pos.x+dx*.65,0,pos.z+dz*.65);toast(`มีไอเทมอยู่${dir} ${WHERE[o.userData.item]}ครับ`)}
+function extra(g,now){items.forEach(m=>{const k=m.userData.item,p=k===0&&presenters[0];if(p)m.position.set(p.position.x,1.6,p.position.z);else m.position.y=m.userData.y+sin(now/600+k)*.07});
+ g.fillStyle='#ffcc33';g.font='26px sans-serif';g.textAlign='center';spots.forEach((q,i)=>Q.stars[keyOf(ri,ids[i])]&&g.fillText('★',m(q[0]),m(q[1])-6))}
+
+// ----- เพลงประกอบ -----
+const bg=new Audio();bg.loop=true;let on=false,ac,amp,oscs;
+function synth(){if(!ac){ac=new AudioContext();amp=ac.createGain();amp.gain.value=0;amp.connect(ac.destination);oscs=[0,1].map(()=>{const o=ac.createOscillator();o.connect(amp);o.start();return o})}
+ const f=[196,220,174.6,233,164.8][ri%5];oscs[0].frequency.value=f;oscs[1].frequency.value=f*1.5;ac.resume()}
+let useSynth=true;
+function music(){bg.pause();bg.removeAttribute('src');if(!on)return;const u=data.bgm;useSynth=!u;if(useSynth)return synth();
+ const r=ri;bg.onerror=()=>{if(r===ri&&on){useSynth=true;synth()}};bg.src=/^https?:/.test(u)?u:PATH.media+u;bg.play().catch(()=>{});synth()}
+setInterval(()=>{const v=+$('vol').value*(!snd.paused&&!snd.muted||window.speechSynthesis?.speaking?.2:1);bg.volume=v;if(amp)amp.gain.setTargetAtTime(on&&useSynth?v*.06:0,ac.currentTime,.2)},200);
+$('bgb').onclick=()=>{on=!on;$('bgb').textContent=on?'ปิดเพลง':'เปิดเพลง';music()};
+const build0=build;build=i=>{clearInterval(reading);$('zoom').hidden=true;build0(i);hide();ui();music()};
+
+// ----- ลงทะเบียน โหวต และ Gift Shop -----
+const avg=()=>{const v=Object.values(Q.votes);return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):'-'};
+const summary=()=>[`สรุปผล KM Showcase Quest (${new Date().toLocaleString('th-TH')})`,`ชื่อ: ${Q.name||'-'} | รหัส: ${Q.code||'-'} | สังกัด: ${Q.unit||'-'}`,`ดาว ${total()}/${all} | ระดับ ${level()||'-'} | คะแนนโหวตเฉลี่ย ${avg()}`,
+ ...DATA.map((d,r)=>`${d.title}: โหวต ${Q.votes[d.title]||'-'}/5, ดาว ${got(r)}/${posterIds(r).length}, ไอเทม ${found(r)}/5`)].join('\n');
+function panel(){stop();for(const k in keys)keys[k]=0;const D=$('dlg'),shop=data.title==='Gift Shop';
+ const rank=DATA.map((d,r)=>[d.title,Q.votes[d.title]||0,got(r)]).sort((a,b)=>b[1]-a[1]||b[2]-a[2]);
+ D.innerHTML=`<button data-a="close" style="">X</button><h3>ข้อมูลผู้ชม</h3>${[['name','ชื่อ-สกุล'],['code','รหัสประจำตัว'],['unit','สังกัด']].map(([k,l])=>`<input data-f="${k}" placeholder="${l}" value="${esc(Q[k])}">`).join('')}
+ <h3>โหวตห้อง</h3>${DATA.map(d=>`<label class="row">${d.title}<select data-v="${d.title}">${[0,1,2,3,4,5].map(n=>`<option value="${n}" ${n===(Q.votes[d.title]||0)?'selected':''}>${n?'★'.repeat(n):'ยังไม่โหวต'}</option>`).join('')}</select></label>`).join('')}
+ <h3>อันดับตามคะแนนของฉัน</h3><ol>${rank.map(x=>`<li>${x[0]}: โหวต ${x[1]||'-'}, ดาว ${x[2]}</li>`).join('')}</ol>
+ <p>ดาว ${total()}/${all}, ไอเทม ${DATA.reduce((a,_,r)=>a+found(r),0)}/${DATA.length*5}</p>
+ <h3>Gift Shop</h3>${shop?LEVELS.slice().reverse().map(([n,q])=>{const ok=total()>=ceil(all*q)||n==='Bronze'&&!!level();return`<button data-c="${n}" ${ok?'':'disabled'}>พิมพ์ ${n} (${ceil(all*q)}★)</button> `}).join('')+'<p>การ์ดสะสม (ไอเทมครบ 2 ชิ้นต่อห้อง)</p>'+DATA.map((d,r)=>`<div class="card">${found(r)>=2?ICON.office[r%5]+'<br>'+d.title+'<br>'+d.subtitle:'ยังไม่ปลดล็อก<br>'+d.title+' '+found(r)+'/2'}</div>`).join(''):'<button data-a="shop">ไปห้อง Gift Shop เพื่อรับรางวัล</button>'}
+ <p><button data-a="copy">คัดลอกสรุปผล</button> <button data-a="fun">โหมดไอเทม: ${Q.fun?'แฟนตาซี':'สุภาพ'}</button> <button data-a="reset">รีเซ็ตข้อมูลผู้เล่น</button></p>`;
+ if(!D.open)D.showModal()}
+const D=$('dlg');D.onkeydown=e=>e.stopPropagation();
+D.oninput=e=>{const{f,v}=e.target.dataset;if(f)Q[f]=e.target.value;if(v)Q.votes[v]=+e.target.value;if(v&&!Q.votes[v])delete Q.votes[v];save()};
+D.onchange=e=>e.target.dataset.v&&panel();
+D.onclick=e=>{const{a,c}=e.target.dataset;
+ if(c){if(!Q.name.trim())return void alert('กรุณากรอกชื่อ-สกุลก่อนพิมพ์');$('cert').innerHTML=`<h2>KM Showcase Quest</h2><h1>ใบประกาศระดับ ${c}</h1><p>มอบให้</p><h1>${esc(Q.name)}</h1><p>${esc(Q.unit)}</p><p>เก็บดาวได้ ${total()}/${all} ดวง คะแนนโหวตเฉลี่ยที่ให้ ${avg()}/5</p><p>${new Date().toLocaleDateString('th-TH',{dateStyle:'long'})}</p>`;print()}
+ if(a==='close')D.close();if(a==='copy')copy(summary());if(a==='shop'){D.close();build(DATA.findIndex(d=>d.title==='Gift Shop'))}
+ if(a==='fun'){Q.fun=!Q.fun;save();build(ri);panel()}
+ if(a==='reset'&&confirm('ลบข้อมูลผู้เล่นทั้งหมดในเครื่องนี้?')){Q=blank();save();build(ri);panel()}};
+$('gear').onclick=()=>{const a=$('audio');a.hidden=!a.hidden;$('gear').setAttribute('aria-expanded',!a.hidden)};
+
+build(0);
+let last=performance.now();
+R.setAnimationLoop(now=>{const dt=min(.05,(now-last)/1000);last=now;
+ const f=(keys.KeyW||keys.ArrowUp||0)-(keys.KeyS||keys.ArrowDown||0),s=(keys.KeyD||keys.ArrowRight||0)-(keys.KeyA||keys.ArrowLeft||0);
+ if(f||s){if(tour||!host.hidden||!snd.paused)stop();goal=null;pos.x+=(-sin(yaw)*f+cos(yaw)*s)*4*dt;pos.z+=(-cos(yaw)*f-sin(yaw)*s)*4*dt}
+ if(goal){const k=1-Math.exp(-4*dt),dy=Math.atan2(sin(goal.yaw-yaw),cos(goal.yaw-yaw));pos.lerp(goal.p,k);yaw+=dy*k;pitch-=pitch*k;if(pos.distanceTo(goal.p)<.02&&abs(dy)<.01)goal=null}
+ pos.x=T.MathUtils.clamp(pos.x,-half+.4,half-.4);pos.z=T.MathUtils.clamp(pos.z,-half+.4,half-.4);
+ walk(guide,gGoal,3.5,dt,now)||(guide.rotation.y=Math.atan2(pos.x-guide.position.x,pos.z-guide.position.z));
+ crowd.forEach(p=>{if(p.rest>0)p.rest-=dt;else if(!walk(p,p.to,.7,dt,now)){p.to.set(rnd(-half+1,half-1),0,rnd(-half+1,half-1));p.rest=rnd(2,6)}p.visible=hypot(p.position.x-pos.x,p.position.z-pos.z)>(cur<0?1:3)});
+ // crowd.forEach((p,i)=>{const m=npcMove,P=p.position,a=Math.atan2(pos.z-P.z,pos.x-P.x),r=(p.rad??=rnd(.55*half,half-1)),c=Math.atan2(P.z,P.x)+1/r,u=now/(1000*half),o=now/5000+i*2*PI/crowd.length,lim=n=>max(1-half,min(half-1,n)),t=m===0?P:m===2?p.to.set(cos(c)*r,0,sin(c)*r):m===3?p.to.set(pos.x-cos(a)*1.4,0,pos.z-sin(a)*1.4):m===4?p.to.set(lim(P.x-cos(a)*3),0,lim(P.z-sin(a)*3)):m===5?p.to.set(cos(u/2+i)*r,0,sin(u/2+i)*r):m===6?p.to.set(sin(u*.8+i)*half*.6,0,cos(u+i)*half*.6):m===7?p.to.set(pos.x+cos(o)*2.5,0,pos.z+sin(o)*2.5):m===8?p.to.set(cos(a)*r,0,sin(a)*r):p.to,dx=t.x-P.x,dz=t.z-P.z,d=hypot(dx,dz),rest=m===1&&p.rest>0,go=!rest&&d>.08,v=p.v=(p.v||0)+((go?min((m===3||m===4?1.2:.7)*(.85+i%4*.1),d*2):0)-(p.v||0))*min(1,dt*5),h=go?Math.atan2(dx,dz):[0,3,4,7,8].includes(m)?Math.atan2(pos.x-P.x,pos.z-P.z):p.rotation.y,g=p.gait=(p.gait??i*2)+v*dt*5,w=min(.45,v*.6);if(go){const k=min(1,v*dt/d);P.x+=dx*k;P.z+=dz*k}if(rest)p.rest-=dt;else if(m===1&&!go){p.to.set(rnd(-half+1,half-1),0,rnd(-half+1,half-1));p.rest=rnd(2,6)}p.rotation.y+=Math.atan2(sin(h-p.rotation.y),cos(h-p.rotation.y))*min(1,dt*6);p.legs.forEach((l,k)=>l.rotation.x=sin(g+k*PI)*w);p.arms?.forEach((l,k)=>l.rotation.x=-sin(g+k*PI)*w*.8);p.visible=hypot(P.x-pos.x,P.z-pos.z)>(cur<0?1:3)});
+ presenters.forEach(stand);
+ decors.forEach(d=>{d.rotation.y=Math.atan2(pos.x-d.position.x,pos.z-d.position.z)});
+ spin.forEach(o=>o.children[0].rotation.y+=dt);
+ C.position.copy(pos);C.rotation.set(pitch,yaw,0);R.render(S,C);
+ g.clearRect(0,0,200,200);spots.forEach((q,i)=>{g.fillStyle=i===cur?'#ffcc33':'#96c0e6';g.fillRect(m(q[0])-4,m(q[1])-4,8,8)});g.fillStyle='#fff';g.beginPath();g.arc(m(pos.x),m(pos.z),6,0,7);g.fill();extra(g,now)});
+</script></body></html>
